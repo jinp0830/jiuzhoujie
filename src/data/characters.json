@@ -1,0 +1,57 @@
+[
+  {
+    "id": "lu_yunzhou",
+    "name": "陆云舟",
+    "title": "柳溪陆氏后人",
+    "age": 22,
+    "portrait": "lu",
+    "bio": "江南衰落武学世家的年轻剑客。重情义，爱追问真相，不愿把命运交给别人安排。",
+    "playable": true,
+    "base": { "hp": 120, "maxHp": 120, "mp": 40, "maxMp": 40, "atk": 22, "def": 10, "spd": 16, "hit": 90, "eva": 8, "crit": 10, "res": 8 },
+    "skills": ["liuyun_jianpu"]
+  },
+  {
+    "id": "shen_qinghan",
+    "name": "沈清寒",
+    "title": "青禾医馆传人",
+    "age": 23,
+    "portrait": "shen",
+    "bio": "医馆传人。温柔而理性，擅长掌法与调息。父亲旧事让她习惯先救人，再追问缘由。",
+    "playable": true,
+    "base": { "hp": 100, "maxHp": 100, "mp": 52, "maxMp": 52, "atk": 16, "def": 9, "spd": 14, "hit": 88, "eva": 10, "crit": 6, "res": 14 },
+    "skills": ["huifeng_mianzhang", "xuanyang_guiyuan"]
+  },
+  {
+    "id": "zhao_tieshan",
+    "name": "赵铁山",
+    "title": "过路豪侠",
+    "age": 34,
+    "portrait": "zhao",
+    "bio": "重义气的江湖客，常在柳溪镇歇脚。嘴上粗豪，心里把镇上的人当自己人。",
+    "playable": false,
+    "base": { "hp": 1, "maxHp": 1, "mp": 1, "maxMp": 1, "atk": 1, "def": 1, "spd": 1, "hit": 1, "eva": 1, "crit": 1, "res": 1 },
+    "skills": []
+  },
+  {
+    "id": "shen_popo",
+    "name": "沈婆婆",
+    "title": "镇口药摊",
+    "age": 68,
+    "portrait": "popo",
+    "bio": "在镇口卖草药的老人，认得每一条巷子的风。",
+    "playable": false,
+    "base": { "hp": 1, "maxHp": 1, "mp": 1, "maxMp": 1, "atk": 1, "def": 1, "spd": 1, "hit": 1, "eva": 1, "crit": 1, "res": 1 },
+    "skills": []
+  },
+  {
+    "id": "narrator",
+    "name": "旁白",
+    "title": "",
+    "age": 0,
+    "portrait": "",
+    "bio": "",
+    "playable": false,
+    "base": { "hp": 1, "maxHp": 1, "mp": 1, "maxMp": 1, "atk": 1, "def": 1, "spd": 1, "hit": 1, "eva": 1, "crit": 1, "res": 1 },
+    "skills": []
+  }
+]

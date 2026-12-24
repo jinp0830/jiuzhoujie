@@ -1,0 +1,72 @@
+[
+  {
+    "id": "town",
+    "name": "柳溪镇",
+    "bg": "town",
+    "theme": "town",
+    "enterDialogue": "enter_town",
+    "hotspots": [
+      { "id": "manor", "label": "陆家旧宅", "x": 18, "y": 430, "w": 250, "h": 280, "kind": "exit", "targetScene": "manor", "require": { "missingFlags": ["raid_started"] }, "hideIf": { "flags": ["raid_started"] } },
+      { "id": "manor_after", "label": "焦黑旧宅", "x": 18, "y": 430, "w": 250, "h": 280, "kind": "exit", "targetScene": "manor", "require": { "flags": ["raid_started"] } },
+      { "id": "clinic", "label": "青禾医馆", "x": 470, "y": 360, "w": 260, "h": 300, "kind": "exit", "targetScene": "clinic" },
+      { "id": "dock", "label": "柳溪码头", "x": 230, "y": 1040, "w": 280, "h": 120, "kind": "inspect", "dialogue": "inspect_dock" },
+      { "id": "wild_gate", "label": "芦苇荡", "x": 24, "y": 900, "w": 190, "h": 110, "kind": "exit", "targetScene": "wild", "require": { "flags": ["clinic_done"] } },
+      { "id": "zhao", "label": "赵铁山", "x": 250, "y": 760, "w": 150, "h": 170, "kind": "npc", "portrait": "zhao", "dialogue": "npc_zhao" },
+      { "id": "popo", "label": "沈婆婆", "x": 520, "y": 820, "w": 150, "h": 170, "kind": "npc", "portrait": "popo", "dialogue": "npc_popo" },
+      { "id": "notice", "label": "告示墙", "x": 300, "y": 560, "w": 150, "h": 90, "kind": "inspect", "dialogue": "inspect_notice" }
+    ]
+  },
+  {
+    "id": "clinic",
+    "name": "青禾医馆",
+    "bg": "clinic",
+    "theme": "clinic",
+    "enterDialogue": "enter_clinic",
+    "hotspots": [
+      { "id": "shen", "label": "沈清寒", "x": 270, "y": 700, "w": 180, "h": 210, "kind": "npc", "portrait": "shen", "dialogue": "npc_shen" },
+      { "id": "herb", "label": "药柜", "x": 300, "y": 390, "w": 230, "h": 260, "kind": "inspect", "dialogue": "inspect_herb" },
+      { "id": "bed", "label": "病榻", "x": 500, "y": 620, "w": 220, "h": 160, "kind": "inspect", "dialogue": "inspect_bed" },
+      { "id": "leave_clinic", "label": "返回镇上", "x": 250, "y": 1080, "w": 250, "h": 90, "kind": "exit", "targetScene": "town" }
+    ]
+  },
+  {
+    "id": "wild",
+    "name": "芦苇荡",
+    "bg": "wild",
+    "theme": "wild",
+    "enterDialogue": "enter_wild",
+    "hotspots": [
+      { "id": "prints", "label": "泥地脚印", "x": 70, "y": 820, "w": 190, "h": 120, "kind": "inspect", "dialogue": "inspect_prints" },
+      { "id": "yaoxiang", "label": "藤箱", "x": 470, "y": 860, "w": 170, "h": 110, "kind": "inspect", "dialogue": "inspect_yaoxiang", "hideIf": { "flags": ["got_yaoxiang"] } },
+      { "id": "ambush", "label": "芦苇深处", "x": 250, "y": 430, "w": 250, "h": 160, "kind": "battle", "dialogue": "wild_ambush", "require": { "flags": ["clinic_done"] }, "hideIf": { "flags": ["reeds_cleared"] } },
+      { "id": "page", "label": "焦边残页", "x": 220, "y": 700, "w": 190, "h": 110, "kind": "inspect", "dialogue": "inspect_page", "require": { "flags": ["reeds_cleared"], "missingFlags": ["got_page"] } },
+      { "id": "leave_wild", "label": "返回镇上", "x": 250, "y": 1080, "w": 250, "h": 90, "kind": "exit", "targetScene": "town" }
+    ]
+  },
+  {
+    "id": "manor",
+    "name": "陆家旧宅",
+    "bg": "manor",
+    "theme": "manor",
+    "enterDialogue": "enter_manor",
+    "hotspots": [
+      { "id": "start_raid", "label": "正厅", "x": 230, "y": 400, "w": 290, "h": 200, "kind": "inspect", "dialogue": "start_raid", "require": { "flags": ["town_ready"], "missingFlags": ["raid_started"] } },
+      { "id": "cellar_door", "label": "地窖入口", "x": 250, "y": 700, "w": 240, "h": 140, "kind": "exit", "targetScene": "dungeon", "require": { "flags": ["ready_cellar"] } },
+      { "id": "burned", "label": "焦梁", "x": 60, "y": 250, "w": 180, "h": 130, "kind": "inspect", "dialogue": "inspect_beam", "require": { "flags": ["raid_started"] } },
+      { "id": "leave_manor", "label": "返回镇上", "x": 250, "y": 1080, "w": 250, "h": 90, "kind": "exit", "targetScene": "town", "require": { "flags": ["raid_started"] } }
+    ]
+  },
+  {
+    "id": "dungeon",
+    "name": "陆家地窖",
+    "bg": "dungeon",
+    "theme": "dungeon",
+    "enterDialogue": "enter_dungeon",
+    "hotspots": [
+      { "id": "cellar_fight", "label": "石阶暗处", "x": 220, "y": 520, "w": 300, "h": 160, "kind": "battle", "dialogue": "cellar_ambush", "hideIf": { "flags": ["cellar_cleared"] } },
+      { "id": "sword_manual", "label": "剑匣", "x": 430, "y": 640, "w": 200, "h": 140, "kind": "inspect", "dialogue": "inspect_manual", "require": { "flags": ["cellar_cleared"], "missingFlags": ["got_poyue"] } },
+      { "id": "boss", "label": "深处石室", "x": 230, "y": 280, "w": 290, "h": 160, "kind": "battle", "dialogue": "boss_intro", "require": { "flags": ["cellar_cleared", "shared_decision"] }, "hideIf": { "flags": ["boss_defeated"] } },
+      { "id": "leave_dungeon", "label": "返回旧宅", "x": 250, "y": 1080, "w": 250, "h": 90, "kind": "exit", "targetScene": "manor" }
+    ]
+  }
+]

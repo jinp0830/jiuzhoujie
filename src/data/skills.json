@@ -1,0 +1,92 @@
+[
+  {
+    "id": "liuyun_jianpu",
+    "name": "流云剑谱",
+    "type": "剑法",
+    "desc": "陆家基础剑术。剑走轻灵，适合单点突破。",
+    "mpCost": 6,
+    "power": 1.25,
+    "hits": 1,
+    "target": "enemy",
+    "effect": "damage"
+  },
+  {
+    "id": "poyue_shisanshi",
+    "name": "破岳十三式",
+    "type": "剑法",
+    "desc": "陆家失传剑式残篇。一剑沉猛，内力消耗较高。",
+    "mpCost": 14,
+    "power": 1.85,
+    "hits": 1,
+    "target": "enemy",
+    "effect": "damage"
+  },
+  {
+    "id": "huifeng_mianzhang",
+    "name": "回风绵掌",
+    "type": "掌法",
+    "desc": "掌势连绵，可连续击打同一目标。",
+    "mpCost": 10,
+    "power": 0.72,
+    "hits": 2,
+    "target": "enemy",
+    "effect": "damage"
+  },
+  {
+    "id": "xuanyang_guiyuan",
+    "name": "玄阳归元诀",
+    "type": "内功",
+    "desc": "调息归元，恢复自身内力。",
+    "mpCost": 0,
+    "power": 0,
+    "hits": 1,
+    "target": "self",
+    "effect": "restoreMp",
+    "restoreMp": 18
+  },
+  {
+    "id": "xingyi_bu",
+    "name": "星移步",
+    "type": "轻功",
+    "desc": "步法如星移，短时间内提高闪避。",
+    "mpCost": 8,
+    "power": 0,
+    "hits": 1,
+    "target": "self",
+    "effect": "evade",
+    "evaBonus": 28
+  },
+  {
+    "id": "enemy_slash",
+    "name": "夜刃",
+    "type": "刀法",
+    "desc": "刺客常用的短促斩击。",
+    "mpCost": 0,
+    "power": 1.1,
+    "hits": 1,
+    "target": "enemy",
+    "effect": "damage"
+  },
+  {
+    "id": "enemy_heavy",
+    "name": "沉江刀",
+    "type": "刀法",
+    "desc": "伏龙会打手的重劈。",
+    "mpCost": 4,
+    "power": 1.4,
+    "hits": 1,
+    "target": "enemy",
+    "effect": "damage"
+  },
+  {
+    "id": "boss_shadow",
+    "name": "玄影三叠",
+    "type": "暗器",
+    "desc": "玄影使的连环杀招。",
+    "mpCost": 8,
+    "power": 0.8,
+    "hits": 3,
+    "target": "enemy",
+    "effect": "damage"
+  }
+]

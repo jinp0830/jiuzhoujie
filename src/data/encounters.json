@@ -1,0 +1,38 @@
+[
+  {
+    "id": "battle_escape",
+    "name": "旧宅夜袭",
+    "enemies": ["night_assassin", "night_assassin"],
+    "canFlee": false,
+    "bg": "manor"
+  },
+  {
+    "id": "battle_reeds",
+    "name": "芦苇荡伏击",
+    "enemies": ["reed_scout", "fulong_thug"],
+    "canFlee": true,
+    "bg": "wild"
+  },
+  {
+    "id": "battle_dock",
+    "name": "码头截账",
+    "enemies": ["fulong_thug", "fulong_thug"],
+    "canFlee": true,
+    "bg": "town"
+  },
+  {
+    "id": "battle_cellar",
+    "name": "地窖暗哨",
+    "enemies": ["reed_scout", "night_assassin"],
+    "canFlee": true,
+    "bg": "dungeon"
+  },
+  {
+    "id": "battle_boss",
+    "name": "玄影使",
+    "enemies": ["xuanying_shi"],
+    "canFlee": false,
+    "boss": true,
+    "bg": "dungeon"
+  }
+]

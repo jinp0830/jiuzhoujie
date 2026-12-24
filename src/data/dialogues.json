@@ -1,0 +1,91 @@
+[
+  { "id": "enter_town", "speaker": "旁白", "text": "柳溪镇的河水还带着晨雾。陆云舟站在青石街上，听见远处有人收桨。", "next": null, "require": { "missingFlags": ["seen_town"] }, "effects": { "flags": { "seen_town": true, "town_ready": true } } },
+  { "id": "enter_town_again", "speaker": "旁白", "text": "镇街如常，可风里总像藏着未散的烟味。", "next": null },
+
+  { "id": "inspect_notice", "speaker": "旁白", "text": "告示写着：近日码头夜禁，闲人勿近。落款被雨水泡开，只剩半个官印。", "next": null },
+  { "id": "inspect_manor_locked", "speaker": "陆云舟", "portrait": "lu", "text": "旧宅白天还开着。先在镇上走走，看看有没有生面孔。", "next": null },
+  { "id": "inspect_dock", "speaker": "旁白", "text": "码头木桩上有新绳痕。几名船工低声说，昨夜有人按船收钱。", "next": "dock_progress", "require": { "questActive": "sq_dock", "missingFlags": ["dock_looked"] } },
+  { "id": "dock_progress", "speaker": "陆云舟", "portrait": "lu", "text": "绳痕很新。若赵大哥说得没错，账册不会离货堆太远。", "next": null, "effects": { "flags": { "dock_looked": true } } },
+  { "id": "inspect_dock_fight", "speaker": "旁白", "text": "货堆后转出两名提刀汉子，袖口绣着伏龙纹。", "next": null, "require": { "flags": ["dock_looked"], "missingFlags": ["dock_cleared"] }, "effects": { "battle": "battle_dock" } },
+  { "id": "dock_after", "speaker": "旁白", "text": "刀客退去，货堆下露出一本湿账册。", "next": null, "effects": { "flags": { "dock_cleared": true }, "items": [{ "id": "matou_zhangce", "count": 1 }], "quests": [{ "id": "sq_dock", "stage": 1 }] } },
+
+  { "id": "npc_zhao", "speaker": "赵铁山", "portrait": "zhao", "text": "云舟，昨夜码头不太平。你若得空，替我去看看那些收过河钱的人。", "next": "zhao_choice", "require": { "missingFlags": ["zhao_asked"] } },
+  { "id": "zhao_choice", "speaker": "赵铁山", "portrait": "zhao", "text": "江湖事可以慢慢查，镇上人的饭碗不能被人白拿。", "choices": [
+    { "text": "我去码头看看。", "next": "zhao_accept", "effects": { "flags": { "zhao_asked": true }, "quests": [{ "id": "sq_dock", "status": "active", "stage": 0 }], "world": { "justice": 2, "reputation": 1 } } },
+    { "text": "我先顾自己家的事。", "next": "zhao_later", "effects": { "flags": { "zhao_asked": true }, "world": { "freedom": 1 } } }
+  ]},
+  { "id": "zhao_accept", "speaker": "赵铁山", "portrait": "zhao", "text": "好。有账册就拿来，我去找船帮的人说话。", "next": null },
+  { "id": "zhao_later", "speaker": "赵铁山", "portrait": "zhao", "text": "也成。你若改了主意，码头还在那儿。", "next": null },
+  { "id": "npc_zhao_turnin", "speaker": "赵铁山", "portrait": "zhao", "text": "这账记得清楚。伏龙会的手伸到柳溪来了。你这份心，我记下。", "next": null, "require": { "items": ["matou_zhangce"] }, "effects": { "removeItems": ["matou_zhangce"], "quests": [{ "id": "sq_dock", "status": "completed", "stage": 2 }], "world": { "justice": 3, "reputation": 3, "unity": 2 }, "items": [{ "id": "jinchuang_yao", "count": 2 }], "flags": { "dock_done": true } } },
+  { "id": "npc_zhao_after", "speaker": "赵铁山", "portrait": "zhao", "text": "旧宅的烟我看见了。你若要人帮手，喊一声。", "next": null, "require": { "flags": ["raid_started"] } },
+  { "id": "npc_zhao_idle", "speaker": "赵铁山", "portrait": "zhao", "text": "练剑别只练腕。脚下稳了，剑才有根。", "next": null },
+
+  { "id": "npc_popo", "speaker": "沈婆婆", "portrait": "popo", "text": "云舟啊，我的药箱落在芦苇荡边了。那里潮，草药受不得湿。", "next": "popo_accept", "require": { "flags": ["clinic_done"], "missingFlags": ["popo_asked"] } },
+  { "id": "popo_accept", "speaker": "沈婆婆", "portrait": "popo", "text": "你若看见一只藤箱，烦请带回。我给你留两包金疮药。", "next": null, "effects": { "flags": { "popo_asked": true }, "quests": [{ "id": "sq_medicine", "status": "active", "stage": 0 }] } },
+  { "id": "npc_popo_early", "speaker": "沈婆婆", "portrait": "popo", "text": "晨雾重，少往芦苇荡去。那里近来有生人脚印。", "next": null, "require": { "missingFlags": ["clinic_done"] } },
+  { "id": "npc_popo_turnin", "speaker": "沈婆婆", "portrait": "popo", "text": "好好好，药还在。清寒那孩子若问起，就说婆婆谢过你。", "next": null, "require": { "items": ["yaoxiang"] }, "effects": { "removeItems": ["yaoxiang"], "quests": [{ "id": "sq_medicine", "status": "completed", "stage": 2 }], "items": [{ "id": "jinchuang_yao", "count": 2 }, { "id": "huiqi_san", "count": 1 }], "rel": { "shen_qinghan": { "affection": 3, "bond": 2 } }, "flags": { "popo_done": true }, "world": { "reputation": 2 } } },
+  { "id": "npc_popo_idle", "speaker": "沈婆婆", "portrait": "popo", "text": "河风凉，记得添衣。", "next": null },
+
+  { "id": "enter_clinic", "speaker": "旁白", "text": "药香混着潮气。青禾医馆的门帘轻轻晃着。", "next": null },
+  { "id": "inspect_herb", "speaker": "旁白", "text": "药柜按经络与时令分格。有几只抽屉空着，像刚被人急急取走。", "next": null },
+  { "id": "inspect_bed", "speaker": "旁白", "text": "病榻叠得整齐。昨夜若有人在此停留，痕迹已被收拾干净。", "next": null },
+
+  { "id": "npc_shen_first", "speaker": "沈清寒", "portrait": "shen", "text": "云舟？你脸色不好。可是旧伤又犯了？", "next": null, "require": { "missingFlags": ["raid_started"] } },
+  { "id": "clinic_rescue", "speaker": "沈清寒", "portrait": "shen", "text": "你终于醒了。刀口不深，可烟毒入了肺。先别起身。", "next": "clinic_s01", "require": { "flags": ["raid_started"], "missingFlags": ["met_shen"] } },
+  { "id": "clinic_s01", "speaker": "陆云舟", "portrait": "lu", "text": "旧宅……木匣被他们拿走了。", "next": "clinic_choice1", "effects": { "flags": { "met_shen": true }, "rel": { "shen_qinghan": { "event": "S01", "affection": 4, "trust": 2 } }, "quests": [{ "id": "mq_prologue", "stage": 2 }], "partyAdd": ["shen_qinghan"], "time": "night" } },
+  { "id": "clinic_choice1", "speaker": "沈清寒", "portrait": "shen", "text": "什么木匣？你若愿意说，我才能判断他们还会不会回来。", "choices": [
+    { "text": "陆家藏着半卷残谱，我本不该瞒你。", "next": "clinic_tell", "important": true, "effects": { "flags": { "told_secret": true, "clinic_choice_done": true }, "rel": { "shen_qinghan": { "trust": 8, "affection": 4, "ideology": 3 } }, "world": { "truth": 4, "freedom": 1 } } },
+    { "text": "只是祖传旧物，被贼人顺手抢走。", "next": "clinic_hide", "important": true, "effects": { "flags": { "hid_secret": true, "clinic_choice_done": true }, "rel": { "shen_qinghan": { "trust": -4, "affection": 1 } }, "world": { "truth": -2, "power": 1 } } }
+  ]},
+  { "id": "clinic_tell", "speaker": "沈清寒", "portrait": "shen", "text": "残谱……我父亲生前也提过九州二字。你肯说，我便与你一起查。", "next": "clinic_join" },
+  { "id": "clinic_hide", "speaker": "沈清寒", "portrait": "shen", "text": "旧物也会招来刀兵。你不愿说，我也不逼。可伤还得养。", "next": "clinic_join" },
+  { "id": "clinic_join", "speaker": "沈清寒", "portrait": "shen", "text": "芦苇荡有夜行脚印。天亮后我们去看看。你先服了这剂药。", "next": null, "effects": { "flags": { "clinic_done": true }, "healParty": true, "skills": ["xingyi_bu"], "quests": [{ "id": "mq_prologue", "stage": 3 }], "rel": { "shen_qinghan": { "event": "S02", "bond": 4 } }, "time": "day" } },
+
+  { "id": "npc_shen", "speaker": "沈清寒", "portrait": "shen", "text": "伤口还疼吗？药在第三只抽屉。", "next": null, "require": { "flags": ["clinic_done"], "missingFlags": ["got_page"] } },
+  { "id": "npc_shen_page", "speaker": "沈清寒", "portrait": "shen", "text": "你从芦苇荡回来了。袖口有焦味。那页纸，你打算怎么处置？", "next": "share_choice", "require": { "flags": ["got_page"], "missingFlags": ["shared_decision"] } },
+  { "id": "share_choice", "speaker": "陆云舟", "portrait": "lu", "text": "残页上的字不多，却像一把钥匙。", "choices": [
+    { "text": "给你看。这件事不该只由我一人扛。", "next": "share_yes", "important": true, "effects": { "flags": { "shared_page": true, "shared_decision": true }, "rel": { "shen_qinghan": { "trust": 10, "affection": 6, "bond": 5, "event": "S03" } }, "world": { "truth": 5, "unity": 3 } } },
+    { "text": "先由我收着。知道的人越少越安全。", "next": "share_no", "important": true, "effects": { "flags": { "kept_page": true, "shared_decision": true }, "rel": { "shen_qinghan": { "trust": -6, "affection": -2 } }, "world": { "truth": -3, "power": 2 } } }
+  ]},
+  { "id": "share_yes", "speaker": "沈清寒", "portrait": "shen", "text": "呼吸调息……还有一句：执掌力量者，可曾问过他人愿否？写下这句话的人，不像只为争胜。", "next": "after_share" },
+  { "id": "share_no", "speaker": "沈清寒", "portrait": "shen", "text": "你收着也好。只是若地窖里还有人等你，我仍会去。信任可以晚一点到，人不能晚一点到。", "next": "after_share" },
+  { "id": "after_share", "speaker": "沈清寒", "portrait": "shen", "text": "码头账册若属实，伏龙会只是前站。真正要找残页的人，恐怕已进了旧宅地窖。", "next": null, "effects": { "flags": { "ready_cellar": true }, "quests": [{ "id": "mq_prologue", "stage": 5 }], "time": "dusk" } },
+  { "id": "npc_shen_ready", "speaker": "沈清寒", "portrait": "shen", "text": "地窖潮。带上金疮药，我们一道去。", "next": null, "require": { "flags": ["shared_decision"], "missingFlags": ["boss_defeated"] } },
+  { "id": "npc_shen_end", "speaker": "沈清寒", "portrait": "shen", "text": "今夜之后，柳溪不会再只是一座小镇。你若要走，告诉我一声。", "next": null, "require": { "flags": ["boss_defeated"] } },
+
+  { "id": "enter_manor", "speaker": "旁白", "text": "陆家旧宅的门环冰凉。正厅里还摆着未擦的剑架。", "next": null, "require": { "missingFlags": ["raid_started"] } },
+  { "id": "start_raid", "speaker": "旁白", "text": "黄昏未尽，院外忽然响起短哨。黑衣人翻墙而入，直奔祠堂木匣。", "next": "raid_fight", "effects": { "flags": { "raid_started": true }, "time": "dusk", "quests": [{ "id": "mq_prologue", "stage": 1 }] } },
+  { "id": "raid_fight", "speaker": "陆云舟", "portrait": "lu", "text": "放下木匣！", "next": null, "effects": { "battle": "battle_escape" } },
+  { "id": "after_escape", "speaker": "旁白", "text": "剑架倒塌，火舌舔上梁柱。陆云舟护着肩伤冲出后门，身后只余焦烟。", "next": "escape_clinic", "effects": { "flags": { "escaped": true }, "time": "night" } },
+  { "id": "escape_clinic", "speaker": "旁白", "text": "他记得青禾医馆的灯。那是镇上夜里唯一还肯开门的地方。", "next": null, "effects": { "scene": "clinic" } },
+  { "id": "inspect_beam", "speaker": "旁白", "text": "焦梁上留着三道细针孔，不像寻常兵刃。来人训练有素。", "next": null },
+  { "id": "enter_manor_after", "speaker": "旁白", "text": "旧宅只剩焦味。地窖石阶在断墙后露出来。", "next": null, "require": { "flags": ["raid_started"] } },
+
+  { "id": "enter_wild", "speaker": "旁白", "text": "芦苇高过肩。水鸟惊起，泥地上印着深浅不一的靴痕。", "next": null },
+  { "id": "inspect_prints", "speaker": "陆云舟", "portrait": "lu", "text": "靴底有铁钉，是夜行用的。他们往深处去了。", "next": null, "effects": { "world": { "truth": 1 } } },
+  { "id": "inspect_yaoxiang", "speaker": "旁白", "text": "藤箱卡在苇根间，幸好没有沉进水里。", "next": null, "require": { "flags": ["popo_asked"], "missingFlags": ["got_yaoxiang"] }, "effects": { "items": [{ "id": "yaoxiang", "count": 1 }], "flags": { "got_yaoxiang": true }, "quests": [{ "id": "sq_medicine", "stage": 1 }] } },
+  { "id": "inspect_yaoxiang_early", "speaker": "旁白", "text": "一只藤箱搁在苇根边。不知是谁落下的。", "next": null, "require": { "missingFlags": ["popo_asked"] } },
+  { "id": "wild_ambush", "speaker": "旁白", "text": "芦苇一分，暗哨与刀客同时现身。他们要的不是过路钱，是你身上可能藏着的纸。", "next": null, "effects": { "battle": "battle_reeds" } },
+  { "id": "reeds_win", "speaker": "旁白", "text": "刀光停住。一名刺客捂着伤口跌进浅水，另一人已逃远。", "next": "spare_choice", "effects": { "flags": { "reeds_cleared": true } } },
+  { "id": "spare_choice", "speaker": "沈清寒", "portrait": "shen", "text": "他还活着。救，或不救，你来定。", "choices": [
+    { "text": "先止血。他或许知道是谁指使。", "next": "spare_yes", "important": true, "effects": { "flags": { "saved_enemy": true }, "rel": { "shen_qinghan": { "ideology": 6, "affection": 3, "trust": 3 } }, "world": { "justice": 4, "freedom": 2 } } },
+    { "text": "他伤了镇上的人，不必再浪费药。", "next": "spare_no", "important": true, "effects": { "flags": { "left_enemy": true }, "rel": { "shen_qinghan": { "ideology": -4, "trust": -2 } }, "world": { "power": 3, "justice": -2 } } }
+  ]},
+  { "id": "spare_yes", "speaker": "受伤刺客", "portrait": "assassin", "text": "玄……影……令在地窖。我们只是取纸……别信码头那些人……", "next": "spare_yes2", "effects": { "world": { "truth": 3 } } },
+  { "id": "spare_yes2", "speaker": "沈清寒", "portrait": "shen", "text": "血止住了。他昏过去前说了地窖。我们先找残页。", "next": null },
+  { "id": "spare_no", "speaker": "沈清寒", "portrait": "shen", "text": "我仍会按医理做最低限度的处置。人可以恨，命不该由怒气随意裁断。", "next": null },
+  { "id": "inspect_page", "speaker": "旁白", "text": "浅水石缝里压着半页焦边纸卷。正是陆家木匣中可能散落的东西。", "next": "got_page", "effects": { "items": [{ "id": "yipu_canye", "count": 1 }], "flags": { "got_page": true }, "quests": [{ "id": "mq_prologue", "stage": 4 }], "world": { "truth": 4 } } },
+  { "id": "got_page", "speaker": "陆云舟", "portrait": "lu", "text": "九州遗谱……原来真有此物。该回医馆了。", "next": null },
+
+  { "id": "enter_dungeon", "speaker": "旁白", "text": "地窖石阶湿滑。墙上的灯油味很新，有人刚来过。", "next": null },
+  { "id": "cellar_ambush", "speaker": "旁白", "text": "暗处跃出两名夜行人，封住退路。", "next": null, "effects": { "battle": "battle_cellar" } },
+  { "id": "cellar_win", "speaker": "沈清寒", "portrait": "shen", "text": "他们守的是里面。剑匣还在，先看看陆家留下了什么。", "next": null, "effects": { "flags": { "cellar_cleared": true } } },
+  { "id": "inspect_manual", "speaker": "旁白", "text": "剑匣底层压着残篇：破岳十三式。字迹是陆家长辈的。", "next": null, "effects": { "skills": ["poyue_shisanshi"], "flags": { "got_poyue": true }, "items": [{ "id": "huiqi_san", "count": 1 }] } },
+  { "id": "boss_intro", "speaker": "玄影使", "portrait": "boss", "text": "残页交出来。九州之力不该留在没落剑家里。强者执谱，天下才有秩序。", "next": "boss_reply" },
+  { "id": "boss_reply", "speaker": "陆云舟", "portrait": "lu", "text": "秩序若只靠抢，便不是秩序。", "next": null, "effects": { "battle": "battle_boss" } },
+  { "id": "boss_win", "speaker": "玄影使", "portrait": "boss", "text": "今日失利……天机楼会再来。你们护得住一页，护不住整卷。", "next": "boss_token", "effects": { "flags": { "boss_defeated": true }, "items": [{ "id": "xuanmen_ling", "count": 1 }], "quests": [{ "id": "mq_prologue", "stage": 6 }], "world": { "truth": 5, "reputation": 4 } } },
+  { "id": "boss_token", "speaker": "沈清寒", "portrait": "shen", "text": "令牌上有天机二字。幕后的影子，终于有了名字。", "next": "ending_branch" },
+  { "id": "ending_branch", "speaker": "旁白", "text": "潮声从石缝外传来。有些选择已经落地，结局也随之分开。", "next": null, "effects": { "ending": "auto" } },
+
+  { "id": "town_need_raid", "speaker": "旁白", "text": "天色渐晚。旧宅方向忽然升起一缕不该有的烟。", "next": null, "require": { "flags": ["seen_town", "zhao_asked"], "missingFlags": ["raid_started"] }, "effects": { "flags": { "town_ready": true } } }
+]

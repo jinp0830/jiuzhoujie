@@ -1,0 +1,78 @@
+[
+  {
+    "id": "qingfeng_jian",
+    "name": "青锋剑",
+    "type": "weapon",
+    "desc": "陆家旧剑，刃口仍利。装备后攻击提升。",
+    "stackable": false,
+    "usableInBattle": false,
+    "usableOutside": false,
+    "atkBonus": 4
+  },
+  {
+    "id": "buyi",
+    "name": "青布劲装",
+    "type": "armor",
+    "desc": "便于行动的布衣。装备后防御提升。",
+    "stackable": false,
+    "usableInBattle": false,
+    "usableOutside": false,
+    "defBonus": 3
+  },
+  {
+    "id": "jinchuang_yao",
+    "name": "金疮药",
+    "type": "medicine",
+    "desc": "外敷伤药，恢复 40 点生命。",
+    "stackable": true,
+    "usableInBattle": true,
+    "usableOutside": true,
+    "healHp": 40
+  },
+  {
+    "id": "huiqi_san",
+    "name": "回气散",
+    "type": "medicine",
+    "desc": "调息散剂，恢复 20 点内力。",
+    "stackable": true,
+    "usableInBattle": true,
+    "usableOutside": true,
+    "healMp": 20
+  },
+  {
+    "id": "yaoxiang",
+    "name": "沈婆婆的药箱",
+    "type": "quest",
+    "desc": "藤编药箱，里面还有几包未拆的草药。",
+    "stackable": false,
+    "usableInBattle": false,
+    "usableOutside": false
+  },
+  {
+    "id": "matou_zhangce",
+    "name": "码头账册",
+    "type": "quest",
+    "desc": "被雨水浸过的账册，记着伏龙会收取的“过河钱”。",
+    "stackable": false,
+    "usableInBattle": false,
+    "usableOutside": false
+  },
+  {
+    "id": "yipu_canye",
+    "name": "九州遗谱残页",
+    "type": "quest",
+    "desc": "半页焦边纸卷，写着呼吸调息与一句未写完的问话。",
+    "stackable": false,
+    "usableInBattle": false,
+    "usableOutside": false
+  },
+  {
+    "id": "xuanmen_ling",
+    "name": "玄影令",
+    "type": "quest",
+    "desc": "黑铁令牌，背面刻着“天机”二字的半边残痕。",
+    "stackable": false,
+    "usableInBattle": false,
+    "usableOutside": false
+  }
+]

@@ -1,0 +1,136 @@
+import Phaser from 'phaser';
+import { gameManager } from '../systems/GameManager';
+import { bodyText, makeButton, makePanel } from '../ui/widgets';
+import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../ui/theme';
+
+export class MenuScene extends Phaser.Scene {
+  private overlay?: Phaser.GameObjects.Container;
+
+  constructor() {
+    super('menu');
+  }
+
+  create(): void {
+    this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'bg_menu').setDisplaySize(GAME_WIDTH, GAME_HEIGHT);
+    this.add.rectangle(GAME_WIDTH / 2, 980, GAME_WIDTH, 700, 0x0b0d10, 0.42);
+    this.add
+      .text(GAME_WIDTH / 2, 168, '九州劫', {
+        fontFamily: FONT,
+        fontSize: '92px',
+        color: '#f3e6c8',
+        stroke: '#1a1410',
+        strokeThickness: 8,
+      })
+      .setOrigin(0.5);
+    this.add
+      .text(GAME_WIDTH / 2, 248, '江南旧梦 · 序章', {
+        fontFamily: FONT,
+        fontSize: '32px',
+        color: COLORS.muted,
+      })
+      .setOrigin(0.5);
+
+    const startY = 620;
+    makeButton(this, GAME_WIDTH / 2, startY, 420, 84, '开始游戏', () => this.beginNew());
+    makeButton(this, GAME_WIDTH / 2, startY + 110, 420, 84, '继续游戏', () => void this.continueGame(), COLORS.moss);
+    makeButton(this, GAME_WIDTH / 2, startY + 220, 420, 84, '章节选择', () => this.showChapters(), 0x3d4c63);
+    makeButton(this, GAME_WIDTH / 2, startY + 330, 420, 84, '设置', () => this.showSettings(), 0x4a3b2c);
+    makeButton(this, GAME_WIDTH / 2, startY + 440, 420, 84, '关于游戏', () => this.showAbout(), 0x4a3b2c);
+
+    this.input.once('pointerdown', () => gameManager.audio.play('menu'));
+    gameManager.audio.setMuted(gameManager.state.settings.muted);
+  }
+
+  private beginNew(): void {
+    gameManager.audio.unlock();
+    gameManager.newGame();
+    this.scene.start('explore');
+  }
+
+  private async continueGame(): Promise<void> {
+    gameManager.audio.unlock();
+    const loaded = (await gameManager.loadSlot('auto')) || (await gameManager.loadSlot(1));
+    if (!loaded) {
+      this.flash('尚无存档');
+      return;
+    }
+    if (gameManager.state.endingId) {
+      this.scene.start('ending', { endingId: gameManager.state.endingId });
+      return;
+    }
+    this.scene.start('explore');
+  }
+
+  private showChapters(): void {
+    this.openOverlay('章节选择', (box) => {
+      const unlocked = gameManager.state.chapterUnlocked >= 0;
+      box.add(bodyText(this, -280, -80, unlocked ? '序章 · 江南旧梦\n可从主菜单开始或继续。' : '尚未解锁', 28, COLORS.text, 560));
+      box.add(
+        makeButton(this, 0, 160, 240, 70, '关闭', () => this.closeOverlay(), COLORS.moss),
+      );
+    });
+  }
+
+  private showSettings(): void {
+    this.openOverlay('设置', (box) => {
+      const muted = gameManager.state.settings.muted;
+      box.add(
+        makeButton(this, 0, -40, 360, 72, muted ? '音效：关' : '音效：开', () => {
+          gameManager.state.settings.muted = !gameManager.state.settings.muted;
+          gameManager.audio.setMuted(gameManager.state.settings.muted);
+          this.closeOverlay();
+          this.showSettings();
+        }),
+      );
+      box.add(
+        makeButton(this, 0, 60, 360, 72, `文字速度：${gameManager.state.settings.textSpeed}`, () => {
+          const order = ['slow', 'normal', 'fast'] as const;
+          const idx = order.indexOf(gameManager.state.settings.textSpeed);
+          gameManager.state.settings.textSpeed = order[(idx + 1) % order.length] ?? 'normal';
+          this.closeOverlay();
+          this.showSettings();
+        }, COLORS.moss),
+      );
+      box.add(makeButton(this, 0, 170, 240, 70, '关闭', () => this.closeOverlay(), 0x4a3b2c));
+    });
+  }
+
+  private showAbout(): void {
+    this.openOverlay('关于游戏', (box) => {
+      box.add(
+        bodyText(
+          this,
+          -280,
+          -120,
+          '《九州劫》是原创东方武侠剧情 RPG。\n第一阶段为手机竖屏 H5 序章。\n角色、门派、武学与剧情均为原创。\n当前版本：V0.5 可玩序章。',
+          28,
+          COLORS.text,
+          560,
+        ),
+      );
+      box.add(makeButton(this, 0, 180, 240, 70, '关闭', () => this.closeOverlay(), COLORS.moss));
+    });
+  }
+
+  private openOverlay(title: string, fill: (box: Phaser.GameObjects.Container) => void): void {
+    this.closeOverlay();
+    const dim = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.55);
+    const panel = makePanel(this, 0, 0, 640, 520);
+    const heading = this.add.text(0, -210, title, { fontFamily: FONT, fontSize: '36px', color: COLORS.text }).setOrigin(0.5);
+    const box = this.add.container(GAME_WIDTH / 2, GAME_HEIGHT / 2, [panel, heading]);
+    fill(box);
+    this.overlay = this.add.container(0, 0, [dim, box]);
+  }
+
+  private closeOverlay(): void {
+    this.overlay?.destroy(true);
+    this.overlay = undefined;
+  }
+
+  private flash(message: string): void {
+    const tip = this.add
+      .text(GAME_WIDTH / 2, 540, message, { fontFamily: FONT, fontSize: '28px', color: '#f3e6c8' })
+      .setOrigin(0.5);
+    this.time.delayedCall(1200, () => tip.destroy());
+  }
+}

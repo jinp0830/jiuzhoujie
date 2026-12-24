@@ -1,0 +1,34 @@
+[
+  {
+    "id": "night_assassin",
+    "name": "夜行刺客",
+    "portrait": "assassin",
+    "stats": { "hp": 46, "maxHp": 46, "mp": 12, "maxMp": 12, "atk": 14, "def": 5, "spd": 15, "hit": 86, "eva": 10, "crit": 8, "res": 4 },
+    "skills": ["enemy_slash"],
+    "exp": 12
+  },
+  {
+    "id": "reed_scout",
+    "name": "芦荡暗哨",
+    "portrait": "scout",
+    "stats": { "hp": 40, "maxHp": 40, "mp": 10, "maxMp": 10, "atk": 13, "def": 4, "spd": 18, "hit": 88, "eva": 14, "crit": 6, "res": 4 },
+    "skills": ["enemy_slash"],
+    "exp": 10
+  },
+  {
+    "id": "fulong_thug",
+    "name": "伏龙会刀客",
+    "portrait": "thug",
+    "stats": { "hp": 62, "maxHp": 62, "mp": 16, "maxMp": 16, "atk": 17, "def": 8, "spd": 11, "hit": 84, "eva": 6, "crit": 8, "res": 6 },
+    "skills": ["enemy_heavy"],
+    "exp": 16
+  },
+  {
+    "id": "xuanying_shi",
+    "name": "玄影使",
+    "portrait": "boss",
+    "stats": { "hp": 168, "maxHp": 168, "mp": 40, "maxMp": 40, "atk": 20, "def": 11, "spd": 17, "hit": 90, "eva": 12, "crit": 12, "res": 10 },
+    "skills": ["boss_shadow", "enemy_slash"],
+    "exp": 40
+  }
+]
