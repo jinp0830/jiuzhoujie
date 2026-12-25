@@ -57,7 +57,7 @@ export class RelationshipManager {
       reconciled: '和解',
       parted: '分离',
     };
-    return labels[state];
+    return labels[state] ?? '未明';
   }
 
   routeIndex(state: RouteState): number {

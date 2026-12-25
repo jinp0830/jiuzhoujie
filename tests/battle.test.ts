@@ -33,4 +33,18 @@ describe('回合制战斗', () => {
     }
     expect(battle.state.winner).toBe('player');
   });
+
+  it('同名敌人使用不同立绘', () => {
+    const battle = new BattleManager(() => 0.01);
+    const game = new GameManager();
+    game.loadState(createNewSave());
+    battle.start('battle_escape', game.partyForBattle());
+    const assassins = battle.state.combatants.filter((unit) => unit.refId === 'night_assassin');
+    expect(assassins.map((unit) => unit.portrait)).toEqual(['assassin', 'assassin_b']);
+    expect(assassins.map((unit) => unit.name)).toEqual(['夜行刺客·甲', '夜行刺客·乙']);
+
+    battle.start('battle_dock', game.partyForBattle());
+    const thugs = battle.state.combatants.filter((unit) => unit.refId === 'fulong_thug');
+    expect(thugs.map((unit) => unit.portrait)).toEqual(['thug', 'thug_b']);
+  });
 });

@@ -13,6 +13,7 @@ export const COLORS = {
   text: '#f6edd8',
   textDark: '#2a2118',
   muted: '#cbb892',
+  paperMuted: '#5c4a38',
 };
 
 export const FONT = '"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif';

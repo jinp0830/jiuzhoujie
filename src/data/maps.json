@@ -9,7 +9,7 @@
       { "id": "manor", "label": "陆家旧宅", "x": 18, "y": 430, "w": 250, "h": 280, "kind": "exit", "targetScene": "manor", "require": { "missingFlags": ["raid_started"] }, "hideIf": { "flags": ["raid_started"] } },
       { "id": "manor_after", "label": "焦黑旧宅", "x": 18, "y": 430, "w": 250, "h": 280, "kind": "exit", "targetScene": "manor", "require": { "flags": ["raid_started"] } },
       { "id": "clinic", "label": "青禾医馆", "x": 470, "y": 360, "w": 260, "h": 300, "kind": "exit", "targetScene": "clinic" },
-      { "id": "dock", "label": "柳溪码头", "x": 230, "y": 1040, "w": 280, "h": 120, "kind": "inspect", "dialogue": "inspect_dock" },
+      { "id": "dock", "label": "柳溪码头", "x": 230, "y": 1040, "w": 280, "h": 120, "kind": "exit", "targetScene": "dock" },
       { "id": "wild_gate", "label": "芦苇荡", "x": 24, "y": 900, "w": 190, "h": 110, "kind": "exit", "targetScene": "wild", "require": { "flags": ["clinic_done"] } },
       { "id": "zhao", "label": "赵铁山", "x": 250, "y": 760, "w": 150, "h": 170, "kind": "npc", "portrait": "zhao", "dialogue": "npc_zhao" },
       { "id": "popo", "label": "沈婆婆", "x": 520, "y": 820, "w": 150, "h": 170, "kind": "npc", "portrait": "popo", "dialogue": "npc_popo" },
@@ -54,6 +54,18 @@
       { "id": "cellar_door", "label": "地窖入口", "x": 250, "y": 700, "w": 240, "h": 140, "kind": "exit", "targetScene": "dungeon", "require": { "flags": ["ready_cellar"] } },
       { "id": "burned", "label": "焦梁", "x": 60, "y": 250, "w": 180, "h": 130, "kind": "inspect", "dialogue": "inspect_beam", "require": { "flags": ["raid_started"] } },
       { "id": "leave_manor", "label": "返回镇上", "x": 250, "y": 1080, "w": 250, "h": 90, "kind": "exit", "targetScene": "town", "require": { "flags": ["raid_started"] } }
+    ]
+  },
+  {
+    "id": "dock",
+    "name": "柳溪码头",
+    "bg": "dock",
+    "theme": "town",
+    "enterDialogue": "enter_dock",
+    "hotspots": [
+      { "id": "ropes", "label": "木桩绳痕", "x": 36, "y": 760, "w": 210, "h": 190, "kind": "inspect", "dialogue": "inspect_dock" },
+      { "id": "cargo", "label": "货堆", "x": 500, "y": 760, "w": 220, "h": 210, "kind": "inspect", "dialogue": "inspect_cargo" },
+      { "id": "leave_dock", "label": "返回镇上", "x": 250, "y": 1080, "w": 250, "h": 90, "kind": "exit", "targetScene": "town" }
     ]
   },
   {

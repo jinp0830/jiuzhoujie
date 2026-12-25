@@ -71,11 +71,14 @@ export class BattleManager {
     });
     const enemies: Combatant[] = encounter.enemies.map((enemyId, index) => {
       const def = getEnemy(enemyId);
+      const copies = encounter.enemies.filter((id) => id === enemyId).length;
+      const copyIndex = encounter.enemies.slice(0, index + 1).filter((id) => id === enemyId).length;
+      const marks = ['甲', '乙', '丙'];
       return {
         uid: `e_${enemyId}_${index}`,
         refId: enemyId,
-        name: encounter.enemies.filter((id) => id === enemyId).length > 1 ? `${def.name}${index + 1}` : def.name,
-        portrait: def.portrait,
+        name: copies > 1 ? `${def.name}·${marks[copyIndex - 1] ?? String(copyIndex)}` : def.name,
+        portrait: copyIndex > 1 ? `${def.portrait}_b` : def.portrait,
         side: 'enemy',
         stats: { ...def.stats },
         skills: def.skills,

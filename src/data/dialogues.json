@@ -4,7 +4,13 @@
 
   { "id": "inspect_notice", "speaker": "旁白", "text": "告示写着：近日码头夜禁，闲人勿近。落款被雨水泡开，只剩半个官印。", "next": null },
   { "id": "inspect_manor_locked", "speaker": "陆云舟", "portrait": "lu", "text": "旧宅白天还开着。先在镇上走走，看看有没有生面孔。", "next": null },
+  { "id": "enter_dock", "speaker": "旁白", "text": "河埠的木板还湿着。系船的绳结比往日勒得更紧，货堆后有人压低了嗓子。", "next": null },
   { "id": "inspect_dock", "speaker": "旁白", "text": "码头木桩上有新绳痕。几名船工低声说，昨夜有人按船收钱。", "next": "dock_progress", "require": { "questActive": "sq_dock", "missingFlags": ["dock_looked"] } },
+  { "id": "inspect_dock_again", "speaker": "旁白", "text": "绳痕还新。货堆后的脚步声停了一停，又装作若无其事。", "next": null, "require": { "flags": ["dock_looked"], "missingFlags": ["dock_cleared"] } },
+  { "id": "inspect_dock_done", "speaker": "旁白", "text": "船工已经把被收走的绳子解开。河面上又响起了寻常的桨声。", "next": null, "require": { "flags": ["dock_cleared"] } },
+  { "id": "inspect_dock_idle", "speaker": "旁白", "text": "木桩上勒着旧绳。船工低头卸货，没有人愿意多看你一眼。", "next": null },
+  { "id": "inspect_cargo", "speaker": "旁白", "text": "货堆码得整齐，船工却都避着这边。先看看木桩上的绳痕。", "next": null, "require": { "missingFlags": ["dock_looked"] } },
+  { "id": "inspect_cargo_done", "speaker": "旁白", "text": "货堆下的湿账册已经取走。木箱上还留着刀鞘蹭过的痕。", "next": null, "require": { "flags": ["dock_cleared"] } },
   { "id": "dock_progress", "speaker": "陆云舟", "portrait": "lu", "text": "绳痕很新。若赵大哥说得没错，账册不会离货堆太远。", "next": null, "effects": { "flags": { "dock_looked": true } } },
   { "id": "inspect_dock_fight", "speaker": "旁白", "text": "货堆后转出两名提刀汉子，袖口绣着伏龙纹。", "next": null, "require": { "flags": ["dock_looked"], "missingFlags": ["dock_cleared"] }, "effects": { "battle": "battle_dock" } },
   { "id": "dock_after", "speaker": "旁白", "text": "刀客退去，货堆下露出一本湿账册。", "next": null, "effects": { "flags": { "dock_cleared": true }, "items": [{ "id": "matou_zhangce", "count": 1 }], "quests": [{ "id": "sq_dock", "stage": 1 }] } },
