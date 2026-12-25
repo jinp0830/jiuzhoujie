@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { getItem, getSkill } from '../data';
 import { gameManager } from '../systems/GameManager';
 import type { Combatant } from '../systems/BattleManager';
-import { bodyText, makeButton, makePanel } from '../ui/widgets';
+import { addFramedPortrait, addSlottedIcon, addVitalBar, bodyText, framedPortraitSize, makeButton, makeChronicle, makeDock, makePlaque, vitalBarHeight } from '../ui/widgets';
+import { battleBackground } from '../ui/backgrounds';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../ui/theme';
 
 export class BattleScene extends Phaser.Scene {
@@ -21,15 +22,25 @@ export class BattleScene extends Phaser.Scene {
     this.busy = false;
     const snapshot = gameManager.battle.start(this.encounterId, gameManager.partyForBattle());
     const encounter = snapshot.encounter;
-    const bgKey = encounter.bg === 'dungeon' ? 'bg_dungeon' : encounter.bg === 'wild' ? 'bg_wild' : encounter.bg === 'manor' ? 'bg_manor' : 'bg_town';
+    const bgKey = battleBackground(encounter.bg, gameManager.state.timeOfDay);
     this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, bgKey).setDisplaySize(GAME_WIDTH, GAME_HEIGHT).setTint(0xb0b0b0);
-    this.add.rectangle(GAME_WIDTH / 2, 150, GAME_WIDTH, 300, 0x120e0b, 0.55);
+    makePlaque(this, GAME_WIDTH / 2, 62, 560, 118);
     this.add
-      .text(GAME_WIDTH / 2, 48, encounter.name, { fontFamily: FONT, fontSize: '40px', color: '#f3e6c8' })
+      .text(GAME_WIDTH / 2, 62, encounter.name, { fontFamily: FONT, fontSize: '34px', color: COLORS.textDark })
       .setOrigin(0.5);
-    this.statusText = bodyText(this, 36, 84, '', 22, COLORS.text, 680);
-    makePanel(this, GAME_WIDTH / 2, 900, 710, 150);
-    this.logText = bodyText(this, 40, 840, '', 22, COLORS.muted, 670);
+    makePlaque(this, GAME_WIDTH / 2, 168, 560, 136);
+    this.statusText = this.add
+      .text(GAME_WIDTH / 2, 168, '', {
+        fontFamily: FONT,
+        fontSize: '22px',
+        color: COLORS.textDark,
+        align: 'center',
+        lineSpacing: 6,
+      })
+      .setOrigin(0.5);
+    makeChronicle(this, GAME_WIDTH / 2, 878, 710, 236);
+    this.logText = bodyText(this, 118, 808, '', 22, '#2a2118', 530);
+    makeDock(this, GAME_WIDTH / 2, 1188, 742, 250);
     this.refresh();
     gameManager.audio.play(encounter.boss ? 'boss' : 'battle');
     this.time.delayedCall(300, () => this.pump());
@@ -39,9 +50,9 @@ export class BattleScene extends Phaser.Scene {
     const snap = gameManager.battle.state;
     const current = snap.winner ? '战斗结束' : `当前行动：${gameManager.battle.current().name}`;
     const actor = snap.winner ? null : gameManager.battle.current();
-    const vitals = actor ? `HP ${actor.stats.hp}/${actor.stats.maxHp}   MP ${actor.stats.mp}/${actor.stats.maxMp}` : '';
+    const vitals = actor ? `气血 ${actor.stats.hp}/${actor.stats.maxHp}   内力 ${actor.stats.mp}/${actor.stats.maxMp}` : '';
     this.statusText?.setText(`${current}\n${vitals}`);
-    this.logText?.setText(snap.logs.slice(-4).map((log) => log.text).join('\n'));
+    this.logText?.setText(snap.logs.slice(-3).map((log) => log.text).join('\n'));
     this.drawActors();
   }
 
@@ -52,23 +63,51 @@ export class BattleScene extends Phaser.Scene {
     const snap = gameManager.battle.state;
     const players = snap.combatants.filter((c) => c.side === 'player');
     const enemies = snap.combatants.filter((c) => c.side === 'enemy');
-    players.forEach((c, index) => this.drawCombatant(c, 150, 430 + index * 210));
-    enemies.forEach((c, index) => this.drawCombatant(c, 590, 360 + index * 200));
+    const pairedPlayers = players.length > 1;
+    players.forEach((c, index) => {
+      const x = pairedPlayers ? 96 + index * 148 : 158;
+      this.drawCombatant(c, x, pairedPlayers ? 392 : 424, pairedPlayers ? 92 : 128);
+    });
+    const enemySize = enemies.length > 1 ? 108 : 136;
+    enemies.forEach((c, index) => {
+      const x = enemies.length === 1 ? 552 : 470 + index * 176;
+      this.drawCombatant(c, x, enemies.length > 1 ? 392 : 424, enemySize);
+    });
   }
 
-  private drawCombatant(c: Combatant, x: number, y: number): void {
-    const img = this.add.image(x, y, `pt_${c.portrait}`).setDisplaySize(132, 176).setAlpha(c.alive ? 1 : 0.35);
-    const frame = this.add.rectangle(x, y, 138, 182).setStrokeStyle(3, c.side === 'player' ? 0xc6a15b : 0xa33b32, 0.9);
+  private drawCombatant(c: Combatant, x: number, y: number, width: number): void {
+    const height = Math.round(width * 1.33);
+    const current = !gameManager.battle.state.winner && gameManager.battle.current().uid === c.uid;
+    const portraitKey = this.textures.exists(`pt_${c.portrait}`)
+      ? `pt_${c.portrait}`
+      : `pt_${c.portrait.replace(/_b$/, '')}`;
+    const parts = addFramedPortrait(this, x, y, portraitKey, width, height, current);
+    parts.forEach((part) => {
+      if ('setAlpha' in part) (part as Phaser.GameObjects.Image).setAlpha(c.alive ? 1 : 0.4);
+      part.setData('actor', true);
+    });
+    const frame = framedPortraitSize(width, height);
     const hpRatio = Math.max(0, c.stats.hp / c.stats.maxHp);
-    const barBg = this.add.rectangle(x, y + 100, 120, 10, 0x2a2118);
-    const bar = this.add.rectangle(x - 60, y + 100, 120 * hpRatio, 8, c.side === 'player' ? 0x6f9b72 : 0xa33b32).setOrigin(0, 0.5);
+    const paired = gameManager.battle.state.combatants.filter((unit) => unit.side === c.side).length > 1;
+    const barW = paired ? frame.w : Math.max(156, frame.w + 8);
+    const barH = vitalBarHeight(barW);
+    const barY = y + frame.h / 2 + 8 + barH / 2;
+    addVitalBar(this, x, barY, barW, barH, hpRatio, c.side === 'player' ? 0x6f9b72 : 0xa33b32).forEach((part) => {
+      part.setData('actor', true);
+    });
+    const stackedLabel = paired;
+    const label = stackedLabel ? `${c.name}\n${c.stats.hp}/${c.stats.maxHp}` : `${c.name}  ${c.stats.hp}/${c.stats.maxHp}`;
     const name = this.add
-      .text(x, y + 118, c.name, { fontFamily: FONT, fontSize: '20px', color: '#f6edd8' })
-      .setOrigin(0.5);
-    img.setData('actor', true);
-    frame.setData('actor', true);
-    barBg.setData('actor', true);
-    bar.setData('actor', true);
+      .text(x, barY + barH / 2 + (stackedLabel ? 8 : 16), label, {
+        fontFamily: FONT,
+        fontSize: stackedLabel ? '16px' : '18px',
+        color: '#f6edd8',
+        stroke: '#1a120c',
+        strokeThickness: 3,
+        align: 'center',
+        lineSpacing: 2,
+      })
+      .setOrigin(0.5, stackedLabel ? 0 : 0.5);
     name.setData('actor', true);
   }
 
@@ -111,14 +150,18 @@ export class BattleScene extends Phaser.Scene {
   private chooseSkill(actor: Combatant): void {
     this.actionLayer?.destroy(true);
     this.actionLayer = this.add.container(0, 0);
+    const layout = this.pickerLayout(actor.skills.length);
     actor.skills.forEach((skillId, index) => {
       const skill = getSkill(skillId);
-      const btn = makeButton(this, GAME_WIDTH / 2, 1040 + index * 78, 560, 68, `${skill.name}（${skill.mpCost}）`, () => {
+      const y = layout.start + index * layout.step;
+      const btn = makeButton(this, GAME_WIDTH / 2 + 42, y, 500, layout.btnH, `${skill.name}（${skill.mpCost}）`, () => {
         if (skill.target === 'self') this.act(() => gameManager.battle.useSkill(skillId));
         else this.chooseTarget((uid) => gameManager.battle.useSkill(skillId, uid));
-      }, COLORS.moss);
+      }, COLORS.moss, 28);
       this.actionLayer?.add(btn);
+      this.actionLayer?.add(addSlottedIcon(this, 86, y, `sk_${skillId}`, layout.icon));
     });
+    this.addBackButton(actor, layout.start + actor.skills.length * layout.step);
   }
 
   private chooseItem(): void {
@@ -130,27 +173,48 @@ export class BattleScene extends Phaser.Scene {
       this.pump();
       return;
     }
+    const layout = this.pickerLayout(items.length);
     items.forEach((slot, index) => {
       const item = getItem(slot.id);
-      const btn = makeButton(this, GAME_WIDTH / 2, 1040 + index * 78, 560, 68, `${item.name} ×${slot.count}`, () => {
+      const y = layout.start + index * layout.step;
+      const btn = makeButton(this, GAME_WIDTH / 2 + 42, y, 500, layout.btnH, `${item.name} ×${slot.count}`, () => {
         const target = gameManager.battle.living('player')[0];
         if (!target) return;
         if (!gameManager.inventory.remove(slot.id, 1)) return;
         this.act(() => gameManager.battle.useItem(slot.id, target.uid));
-      }, COLORS.moss);
+      }, COLORS.moss, 28);
       this.actionLayer?.add(btn);
+      this.actionLayer?.add(addSlottedIcon(this, 86, y, `it_${slot.id}`, layout.icon));
     });
+    this.addBackButton(gameManager.battle.current(), layout.start + items.length * layout.step);
   }
 
   private chooseTarget(apply: (uid: string) => void): void {
     this.actionLayer?.destroy(true);
     this.actionLayer = this.add.container(0, 0);
-    gameManager.battle.living('enemy').forEach((enemy, index) => {
+    const enemies = gameManager.battle.living('enemy');
+    enemies.forEach((enemy, index) => {
       const btn = makeButton(this, GAME_WIDTH / 2, 1040 + index * 78, 560, 68, `攻击 ${enemy.name}`, () => {
         this.act(() => apply(enemy.uid));
       });
       this.actionLayer?.add(btn);
     });
+    this.addBackButton(gameManager.battle.current(), 1040 + enemies.length * 78);
+  }
+
+  private pickerLayout(count: number): { start: number; step: number; icon: number; btnH: number } {
+    const crowded = count >= 3;
+    return {
+      start: crowded ? 1096 : 1112,
+      step: crowded ? 72 : 86,
+      icon: crowded ? 70 : 88,
+      btnH: crowded ? 62 : 70,
+    };
+  }
+
+  private addBackButton(actor: Combatant, y: number): void {
+    const back = makeButton(this, GAME_WIDTH / 2, Math.min(y, 1286), 220, 58, '返回', () => this.showActions(actor), 0x4a3b2c, 26);
+    this.actionLayer?.add(back);
   }
 
   private act(fn: () => void): void {
