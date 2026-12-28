@@ -68,6 +68,20 @@ const ASSETS: [string, string][] = [
   ['sk_huifeng_mianzhang', 'assets/sk_huifeng_mianzhang.jpg'],
   ['sk_xuanyang_guiyuan', 'assets/sk_xuanyang_guiyuan.jpg'],
   ['sk_xingyi_bu', 'assets/sk_xingyi_bu.jpg'],
+  ['map_liuxi', 'assets/map_liuxi.jpg'],
+  ['bg_jail', 'assets/bg_jail.jpg'],
+  ['sp_lu', 'assets/sp_lu.png'],
+  ['sp_guard', 'assets/sp_guard.png'],
+  ['sp_thug', 'assets/sp_thug.png'],
+  ['sp_vendor', 'assets/sp_vendor.png'],
+  ['sp_shen', 'assets/sp_shen.png'],
+  ['sp_zhao', 'assets/sp_zhao.png'],
+  ['sp_popo', 'assets/sp_popo.png'],
+  ['sp_folk', 'assets/sp_folk.png'],
+  ['sp_rickshaw', 'assets/sp_rickshaw.png'],
+  ['sp_horse', 'assets/sp_horse.png'],
+  ['sp_crate', 'assets/sp_crate.png'],
+  ['ui_stick', 'assets/ui_stick.png'],
 ];
 
 const LOADBAR = { w: 1217, h: 222, left: 146, top: 74, right: 1071, bottom: 156 };
