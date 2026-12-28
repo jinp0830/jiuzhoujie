@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { gameManager } from '../systems/GameManager';
+import { TOWN_SAVE_KEY, hasTownSave } from '../systems/TownRules';
 import { bodyText, makeButton, makePanel } from '../ui/widgets';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../ui/theme';
 
@@ -16,7 +17,7 @@ export class MenuScene extends Phaser.Scene {
     this.add.image(GAME_WIDTH / 2 - 18, 150, 'ui_title').setDisplaySize(548, 217);
     this.add.image(668, 228, 'ui_seal').setDisplaySize(70, 78);
     this.add
-      .text(GAME_WIDTH / 2, 286, '江南旧梦 · 序章', {
+      .text(GAME_WIDTH / 2, 286, '柳溪镇 · 可以自己走的序章', {
         fontFamily: FONT,
         fontSize: '30px',
         color: COLORS.muted,
@@ -37,11 +38,16 @@ export class MenuScene extends Phaser.Scene {
   private beginNew(): void {
     gameManager.audio.unlock();
     gameManager.newGame();
-    this.scene.start('explore');
+    localStorage.removeItem(TOWN_SAVE_KEY);
+    this.scene.start('town', { fresh: true });
   }
 
   private async continueGame(): Promise<void> {
     gameManager.audio.unlock();
+    if (hasTownSave()) {
+      this.scene.start('town');
+      return;
+    }
     const loaded = (await gameManager.loadSlot('auto')) || (await gameManager.loadSlot(1));
     if (!loaded) {
       this.flash('尚无存档');
@@ -56,11 +62,15 @@ export class MenuScene extends Phaser.Scene {
 
   private showChapters(): void {
     this.openOverlay('章节选择', (box) => {
-      const unlocked = gameManager.state.chapterUnlocked >= 0;
-      box.add(bodyText(this, -188, -80, unlocked ? '序章 · 江南旧梦\n可从主菜单开始或继续。' : '尚未解锁', 28, COLORS.textDark, 400));
+      box.add(bodyText(this, -188, -150, '柳溪镇可以自己走动。序章旧章仍按原来的点击剧情推进。', 26, COLORS.textDark, 400));
+      box.add(makeButton(this, 0, 20, 320, 70, '柳溪镇', () => this.scene.start('town'), COLORS.cinnabar, 28));
       box.add(
-        makeButton(this, 0, 160, 240, 70, '关闭', () => this.closeOverlay(), COLORS.moss),
+        makeButton(this, 0, 110, 320, 70, '序章旧章', () => {
+          gameManager.newGame();
+          this.scene.start('explore');
+        }, 0x3d4c63, 28),
       );
+      box.add(makeButton(this, 0, 210, 240, 64, '关闭', () => this.closeOverlay(), COLORS.moss));
     });
   }
 
@@ -96,7 +106,7 @@ export class MenuScene extends Phaser.Scene {
           this,
           -188,
           -120,
-          '《九州劫》是原创东方武侠剧情 RPG。\n第一阶段为手机竖屏 H5 序章。\n角色、门派、武学与剧情均为原创。\n当前版本：V0.5 可玩序章。',
+          '《九州劫》是原创东方武侠游戏。\n现在可以在柳溪镇自己走动、接活、出手。\n角色、门派与剧情均为原创。\n当前版本：可逛的柳溪镇。',
           28,
           COLORS.textDark,
           400,

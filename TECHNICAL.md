@@ -11,7 +11,7 @@
 
 ## 结构
 
-- `src/scenes`：启动、主菜单、探索、战斗、结局
+- `src/scenes`：启动、主菜单、柳溪镇自由行走、探索、战斗、结局
 - `src/systems`：游戏状态与各子系统
 - `src/platform`：Web / 微信平台适配
 - `src/data`：角色、武学、物品、地图、对话、任务、结局
@@ -27,7 +27,7 @@
 
 - 自动存档：场景切换与关键节点后写入
 - 手动存档：三个槽位
-- 键名：`jiuzhoujie:auto`、`jiuzhoujie:slot:1..3`
+- 键名：`jiuzhoujie:auto`、`jiuzhoujie:slot:1..3`、`jiuzhoujie:town`
 
 ## 设计分辨率
 

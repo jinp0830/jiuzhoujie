@@ -4,6 +4,7 @@ import { BattleScene } from './scenes/BattleScene';
 import { EndingScene } from './scenes/EndingScene';
 import { ExploreScene } from './scenes/ExploreScene';
 import { MenuScene } from './scenes/MenuScene';
+import { TownScene } from './scenes/TownScene';
 import { GAME_HEIGHT, GAME_WIDTH } from './ui/theme';
 
 const config: Phaser.Types.Core.GameConfig = {
@@ -16,7 +17,7 @@ const config: Phaser.Types.Core.GameConfig = {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, MenuScene, ExploreScene, BattleScene, EndingScene],
+  scene: [BootScene, MenuScene, TownScene, ExploreScene, BattleScene, EndingScene],
   input: {
     activePointers: 2,
   },

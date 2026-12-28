@@ -57,7 +57,8 @@ export class EndingScene extends Phaser.Scene {
     makeButton(this, GAME_WIDTH / 2, 1242, 340, 62, '返回主菜单', () => this.scene.start('menu'));
     makeButton(this, GAME_WIDTH / 2, 1304, 340, 56, '再走一遭', () => {
       gameManager.newGame();
-      this.scene.start('explore');
+      localStorage.removeItem('jiuzhoujie:town');
+      this.scene.start('town', { fresh: true });
     }, COLORS.moss);
     void gameManager.autosave();
     gameManager.audio.play(endingId === 'ending_together' ? 'shen' : 'menu');
