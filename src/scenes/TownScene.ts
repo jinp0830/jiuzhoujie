@@ -21,6 +21,7 @@ import { POIS, SPAWN, WORLD_H, WORLD_W, blocked, placeName, slideMove, type Poi 
 
 interface Actor {
   sprite: Phaser.GameObjects.Image;
+  shadow: Phaser.GameObjects.Ellipse;
   label?: Phaser.GameObjects.Text;
   x: number;
   y: number;
@@ -33,6 +34,10 @@ interface Actor {
   poiId?: string;
   downFor: number;
   street?: boolean;
+  tall: number;
+  phase: number;
+  moving: boolean;
+  stun: number;
 }
 
 const JOB_TEXT: Record<JobId, string> = {
@@ -73,6 +78,13 @@ export class TownScene extends Phaser.Scene {
   private miniMark?: Phaser.GameObjects.Arc;
   private pickCool = 0;
   private guardRush = false;
+  private playerShadow?: Phaser.GameObjects.Ellipse;
+  private gait = 0;
+  private walking = false;
+  private stepCool = 0;
+  private face = 1;
+  private anchor?: Phaser.GameObjects.Zone;
+  private swingFor = 0;
 
   constructor() {
     super('town');
@@ -87,12 +99,16 @@ export class TownScene extends Phaser.Scene {
     this.carrying = this.state.carrying || this.state.activeJob === 'deliver' || this.state.activeJob === 'haul';
     this.cameras.main.setBounds(0, 0, WORLD_W, WORLD_H);
     this.cameras.main.setBackgroundColor('#1a2418');
+    this.cameras.main.setZoom(1.22);
     this.add.image(WORLD_W / 2, WORLD_H / 2, 'map_liuxi').setDisplaySize(WORLD_W, WORLD_H);
+    this.playerShadow = this.worldObject(this.add.ellipse(this.state.x, this.state.y + 2, 64, 22, 0x120c08, 0.48));
     this.player = this.add.image(this.state.x, this.state.y, 'sp_lu').setOrigin(0.5, 0.92);
-    this.fitSprite(this.player, 92);
+    this.fitSprite(this.player, 142);
+    this.rememberScale(this.player);
     this.ride = this.add.image(this.state.x, this.state.y, 'sp_horse').setOrigin(0.5, 0.92).setVisible(false);
     this.spawnWorld();
-    this.cameras.main.startFollow(this.player, true, 0.14, 0.14);
+    this.anchor = this.add.zone(this.state.x, this.state.y, 8, 8);
+    this.cameras.main.startFollow(this.anchor, true, 0.16, 0.16);
     this.uiCam = this.cameras.add(0, 0, GAME_WIDTH, GAME_HEIGHT);
     this.uiCam.setScroll(0, 0);
     this.uiCam.transparent = true;
@@ -104,11 +120,12 @@ export class TownScene extends Phaser.Scene {
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => this.onMove(pointer));
     this.input.on('pointerup', () => this.releaseStick());
     this.syncMountVisual();
+    gameManager.audio.play('town');
     if (this.state.jailLeft > 0) {
       this.showJail();
     } else if (this.state.story === 0) {
       this.state.story = 1;
-      this.openTalk('旁白', '柳溪镇刚亮。左边拖动摇杆，就可以在街上自己走。医馆、码头、客栈、古玩摊和告示墙都在城里。');
+      this.toast('柳溪镇刚亮。拖动摇杆，或点地面行走。');
     }
     this.persist();
   }
@@ -117,6 +134,7 @@ export class TownScene extends Phaser.Scene {
     const dt = Math.min(0.05, delta / 1000);
     this.attackCool = Math.max(0, this.attackCool - dt);
     this.hurtCool = Math.max(0, this.hurtCool - dt);
+    this.swingFor = Math.max(0, this.swingFor - dt);
     this.saveCool -= dt;
     if (this.saveCool <= 0) {
       this.saveCool = 1.2;
@@ -129,14 +147,48 @@ export class TownScene extends Phaser.Scene {
     this.pickCool = Math.max(0, this.pickCool - dt);
     this.night?.setFillStyle(0x101828, nightAmount(this.state.hour));
     this.refreshHud();
-    this.player.setDepth(this.player.y + 2);
-    this.ride?.setDepth(this.player.y);
+    this.anchor?.setPosition(this.state.x, this.state.y);
+    this.paintWalker(this.player, this.playerShadow, this.state.x, this.state.y, this.walking, this.gait, 142, this.face, this.swingFor > 0);
+    this.ride?.setDepth(this.state.y);
     this.syncParked();
-    this.crate?.setVisible(this.carrying).setPosition(this.state.x + 18, this.state.y - 8).setDepth(this.player.y + 3);
+    this.crate?.setVisible(this.carrying).setPosition(this.state.x + 18, this.state.y - 8).setDepth(this.state.y + 3);
     this.actors.forEach((actor) => {
-      actor.sprite.setPosition(actor.x, actor.y).setDepth(actor.y);
-      actor.label?.setPosition(actor.x, actor.y - 98).setDepth(actor.y + 1);
+      const bob = actor.hp > 0 ? actor.phase : 0;
+      this.paintWalker(actor.sprite, actor.shadow, actor.x, actor.y, actor.moving && actor.hp > 0, bob, actor.tall, actor.sprite.flipX ? -1 : 1, false);
+      actor.shadow.setAlpha(actor.hp > 0 ? 0.34 : 0.12);
+      actor.label?.setPosition(actor.x, actor.y - actor.tall - 8).setDepth(actor.y + 1);
+      actor.label?.setAlpha(actor.hp > 0 ? 1 : 0.28);
     });
+  }
+
+  private paintWalker(
+    sprite: Phaser.GameObjects.Image,
+    shadow: Phaser.GameObjects.Ellipse | undefined,
+    x: number,
+    y: number,
+    moving: boolean,
+    phase: number,
+    tall: number,
+    face: number,
+    swinging: boolean,
+  ): void {
+    const stride = moving ? Math.sin(phase) : Math.sin(phase * 0.35);
+    const lift = moving ? Math.abs(Math.sin(phase)) * 11 : Math.abs(Math.sin(phase * 0.35)) * 2;
+    const squash = moving ? 1 - Math.abs(Math.sin(phase)) * 0.06 : 1;
+    const baseX = (sprite.getData('baseScaleX') as number | undefined) ?? sprite.scaleX;
+    const baseY = (sprite.getData('baseScaleY') as number | undefined) ?? sprite.scaleY;
+    const lunge = swinging ? face * 16 : 0;
+    sprite.setPosition(x + lunge + stride * (moving ? 3 : 0), y - lift - (swinging ? 4 : 0));
+    sprite.setAngle(swinging ? face * 18 : moving ? face * stride * 8 : 0);
+    sprite.setScale(baseX * (swinging ? 1.06 : 1), baseY * squash);
+    sprite.setDepth(y + 2);
+    shadow?.setPosition(x, y + 3).setDepth(y).setScale(1.05 - lift * 0.02, 1);
+    void tall;
+  }
+
+  private rememberScale(sprite: Phaser.GameObjects.Image): void {
+    sprite.setData('baseScaleX', sprite.scaleX);
+    sprite.setData('baseScaleY', sprite.scaleY);
   }
 
   private stepPlayer(dt: number): void {
@@ -167,15 +219,27 @@ export class TownScene extends Phaser.Scene {
     }
     const speed = moveSpeed(this.state.mounted) * (this.carrying ? 0.78 : 1);
     const moved = slideMove(this.state.x, this.state.y, dx * speed * dt, dy * speed * dt);
+    const traveled = Math.hypot(moved.x - this.state.x, moved.y - this.state.y);
+    this.walking = traveled > 0.4;
+    if (this.walking) {
+      this.gait += dt * (this.state.mounted === 'none' ? 11 : 8);
+      this.stepCool -= dt;
+      if (this.stepCool <= 0) {
+        this.stepCool = this.state.mounted === 'none' ? 0.28 : 0.2;
+        gameManager.audio.step();
+        this.puff(this.state.x, this.state.y + 2);
+      }
+    }
     this.state.x = moved.x;
     this.state.y = moved.y;
-    this.player.setPosition(this.state.x, this.state.y);
     this.ride?.setPosition(this.state.x, this.state.y + 8);
     if (dx < -0.1) {
+      this.face = -1;
       this.player.setFlipX(true);
       this.ride?.setFlipX(true);
     }
     if (dx > 0.1) {
+      this.face = 1;
       this.player.setFlipX(false);
       this.ride?.setFlipX(false);
     }
@@ -190,6 +254,7 @@ export class TownScene extends Phaser.Scene {
   private stepActors(dt: number): void {
     for (const actor of this.actors) {
       actor.cool = Math.max(0, actor.cool - dt);
+      actor.stun = Math.max(0, actor.stun - dt);
       if (actor.hp <= 0) {
         actor.sprite.setAlpha(0.28);
         actor.label?.setAlpha(0.28);
@@ -199,7 +264,9 @@ export class TownScene extends Phaser.Scene {
         }
         continue;
       }
-      if (actor.kind === 'named') continue;
+      actor.phase += dt * (actor.kind === 'named' ? 2.2 : 8);
+      actor.moving = false;
+      if (actor.stun > 0 || actor.kind === 'named') continue;
       const dist = Phaser.Math.Distance.Between(actor.x, actor.y, this.state.x, this.state.y);
       let tx = actor.homeX;
       let ty = actor.homeY;
@@ -221,6 +288,7 @@ export class TownScene extends Phaser.Scene {
       }
       const ang = Math.atan2(ty - actor.y, tx - actor.x);
       const step = slideMove(actor.x, actor.y, Math.cos(ang) * speed * dt, Math.sin(ang) * speed * dt);
+      actor.moving = Math.hypot(step.x - actor.x, step.y - actor.y) > 0.3;
       actor.x = step.x;
       actor.y = step.y;
       actor.sprite.setFlipX(tx < actor.x);
@@ -241,6 +309,9 @@ export class TownScene extends Phaser.Scene {
     this.addActor('sp_folk', 'folk', 1100, 1100, 24);
     this.addActor('sp_folk', 'folk', 1680, 780, 24);
     this.addActor('sp_folk', 'folk', 2080, 1000, 24);
+    this.addActor('sp_folk', 'folk', 1240, 900, 24);
+    this.addActor('sp_folk', 'folk', 1560, 760, 24);
+    this.addActor('sp_vendor', 'folk', 1360, 840, 24);
     this.addActor('sp_zhao', 'named', 1040, 730, 40, 'zhao');
     this.addActor('sp_popo', 'named', 1500, 790, 36, 'popo');
     this.addActor('sp_shen', 'named', 1280, 710, 36, 'shen');
@@ -257,14 +328,17 @@ export class TownScene extends Phaser.Scene {
     if (blocked(x, y)) {
       x += 24;
     }
+    const tall = kind === 'boss' ? 156 : kind === 'folk' && key === 'sp_vendor' ? 124 : 136;
+    const shadow = this.worldObject(this.add.ellipse(x, y + 2, 56, 18, 0x120c08, 0.46));
     const sprite = this.worldObject(this.add.image(x, y, key).setOrigin(0.5, 0.92));
-    this.fitSprite(sprite, kind === 'boss' ? 104 : kind === 'folk' && key === 'sp_vendor' ? 78 : 88);
+    this.fitSprite(sprite, tall);
+    this.rememberScale(sprite);
     let label: Phaser.GameObjects.Text | undefined;
     if (poiId) {
       const name = POIS.find((poi) => poi.id === poiId)?.label ?? '';
-      label = this.worldObject(this.add.text(x, y - 98, name, { fontFamily: FONT, fontSize: '20px', color: '#fff6df', stroke: '#1a120c', strokeThickness: 4 }).setOrigin(0.5));
+      label = this.worldObject(this.add.text(x, y - tall - 8, name, { fontFamily: FONT, fontSize: '20px', color: '#fff6df', stroke: '#1a120c', strokeThickness: 4 }).setOrigin(0.5));
     }
-    this.actors.push({ sprite, label, x, y, hp, maxHp: hp, kind, homeX: x, homeY: y, cool: 0, poiId, downFor: 0, street });
+    this.actors.push({ sprite, shadow, label, x, y, hp, maxHp: hp, kind, homeX: x, homeY: y, cool: 0, poiId, downFor: 0, street, tall, phase: x * 0.01, moving: false, stun: 0 });
   }
 
   private revive(actor: Actor): void {
@@ -273,6 +347,7 @@ export class TownScene extends Phaser.Scene {
     actor.x = actor.homeX;
     actor.y = actor.homeY;
     actor.sprite.setAlpha(1).clearTint();
+    actor.shadow.setAlpha(0.32);
   }
 
   private fitSprite(sprite: Phaser.GameObjects.Image, tall: number): void {
@@ -904,11 +979,13 @@ export class TownScene extends Phaser.Scene {
 
   private strike(): void {
     if (this.overlay || this.attackCool > 0) return;
-    this.attackCool = 0.36;
-    this.cameras.main.shake(70, 0.003);
-    gameManager.audio.beep(220);
+    this.attackCool = 0.34;
+    this.swingFor = 0.2;
+    this.gait += 1.4;
+    this.slash();
+    gameManager.audio.swing();
     const target = this.actors
-      .filter((actor) => actor.hp > 0 && Phaser.Math.Distance.Between(actor.x, actor.y, this.state.x, this.state.y) < 74)
+      .filter((actor) => actor.hp > 0 && Phaser.Math.Distance.Between(actor.x, actor.y, this.state.x, this.state.y) < 86)
       .sort((a, b) => Phaser.Math.Distance.Between(a.x, a.y, this.state.x, this.state.y) - Phaser.Math.Distance.Between(b.x, b.y, this.state.x, this.state.y))[0];
     if (!target) {
       this.toast('这一下打空了');
@@ -916,9 +993,16 @@ export class TownScene extends Phaser.Scene {
     }
     const damage = target.kind === 'boss' ? 14 : 18;
     target.hp -= damage;
-    target.sprite.setTint(0xffd0c0);
-    this.floatText(target.x, target.y - 70, `-${damage}`);
-    this.time.delayedCall(120, () => target.sprite.clearTint());
+    const push = slideMove(target.x, target.y, this.face * 28, -10);
+    target.x = push.x;
+    target.y = push.y;
+    target.stun = 0.4;
+    target.sprite.setTint(0xfff2c8);
+    this.burst(target.x, target.y - 48);
+    this.cameras.main.shake(110, 0.008);
+    gameManager.audio.hit();
+    this.floatText(target.x, target.y - 78, `-${damage}`);
+    this.time.delayedCall(220, () => target.sprite.clearTint());
     if (target.kind === 'folk' || target.kind === 'named') {
       this.state.wanted = addWanted(this.state.wanted, 1);
       this.state.unseen = 0;
@@ -963,7 +1047,10 @@ export class TownScene extends Phaser.Scene {
     if (this.hurtCool > 0 || this.overlay) return;
     this.hurtCool = 0.65;
     this.state.hp -= amount;
-    this.cameras.main.shake(90, 0.004);
+    this.player.setTint(0xffb0a0);
+    this.time.delayedCall(140, () => this.player.clearTint());
+    this.cameras.main.shake(90, 0.005);
+    gameManager.audio.hurt();
     this.floatText(this.state.x, this.state.y - 80, `-${amount}`);
     if (this.state.hp <= 0) {
       if (this.state.wanted > 0) {
@@ -1121,6 +1208,43 @@ export class TownScene extends Phaser.Scene {
         .setDepth(130),
     );
     this.time.delayedCall(1500, () => tip.destroy());
+  }
+
+  private slash(): void {
+    const g = this.worldObject(this.add.graphics().setDepth(4000));
+    const x = this.state.x + this.face * 8;
+    const y = this.state.y - 58;
+    g.lineStyle(10, 0xfff6dc, 1);
+    g.beginPath();
+    if (this.face >= 0) g.arc(x, y, 52, -1.15, 0.85, false);
+    else g.arc(x, y, 52, Math.PI - 0.85, Math.PI + 1.15, false);
+    g.strokePath();
+    g.lineStyle(4, 0xe7c27a, 0.9);
+    g.beginPath();
+    if (this.face >= 0) g.arc(x, y, 40, -0.9, 0.55, false);
+    else g.arc(x, y, 40, Math.PI - 0.55, Math.PI + 0.9, false);
+    g.strokePath();
+    this.tweens.add({ targets: g, alpha: 0, duration: 280, onComplete: () => g.destroy() });
+  }
+
+  private burst(x: number, y: number): void {
+    for (let i = 0; i < 7; i += 1) {
+      const bit = this.worldObject(this.add.circle(x, y, 6 + (i % 3) * 2, i % 2 === 0 ? 0xfff1c2 : 0xe25b3a, 1).setDepth(4001));
+      const ang = (Math.PI * 2 * i) / 7;
+      this.tweens.add({
+        targets: bit,
+        x: x + Math.cos(ang) * 42,
+        y: y + Math.sin(ang) * 28,
+        alpha: 0,
+        duration: 320,
+        onComplete: () => bit.destroy(),
+      });
+    }
+  }
+
+  private puff(x: number, y: number): void {
+    const dust = this.worldObject(this.add.ellipse(x, y, 16, 7, 0xd9c7a4, 0.35).setDepth(y - 1));
+    this.tweens.add({ targets: dust, alpha: 0, scaleX: 1.8, duration: 240, onComplete: () => dust.destroy() });
   }
 
   private floatText(x: number, y: number, text: string): void {
